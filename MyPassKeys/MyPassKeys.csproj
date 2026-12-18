@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <InvariantGlobalization>true</InvariantGlobalization>
@@ -29,20 +29,21 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Fido2" Version="4.0.1" />
-        <PackageReference Include="Fido2.AspNet" Version="4.0.1" />
-        <PackageReference Include="Fido2.Models" Version="4.0.1" />
-        <PackageReference Include="Marten" Version="9.30.0" />
-        <PackageReference Include="Marten.AspNetCore" Version="9.30.0" />
-        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
-        <!-- Pinned above the transitive 2.0.0 to patch GHSA-v5pm-xwqc-g5wc (circular schema
-             reference DoS in OpenAPI parsing; fixed in 2.7.5). Must stay on the 2.x line:
-             Microsoft.AspNetCore.OpenApi 10.0.9 is built against Microsoft.OpenApi 2.x, and 3.x
-             makes IOpenApiMediaType.Example read-only, which breaks its source generator. -->
-        <PackageReference Include="Microsoft.OpenApi" Version="2.9.0" />
-        <PackageReference Include="Scalar.AspNetCore" Version="2.17.2" />
-        <PackageReference Include="StackExchange.Redis" Version="3.1.31" />
-        <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.22.0" />
+        <PackageReference Include="Fido2" Version="4.3.3" />
+        <PackageReference Include="Fido2.AspNet" Version="4.3.3" />
+        <PackageReference Include="Fido2.Models" Version="4.3.3" />
+        <PackageReference Include="Marten" Version="10.4.0" />
+        <PackageReference Include="Marten.AspNetCore" Version="10.4.0" />
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+        <!-- ASP.NET Core 11 (Microsoft.AspNetCore.OpenApi 11.0.x) is built against Microsoft.OpenApi
+             3.x and its bundled XML-comment source generator targets the 3.x API, so the project now
+             moves to the 3.x line (the 2.x pin was only to override a vulnerable transitive 2.0.0 and
+             to stay compatible while ASP.NET Core was still on 2.x — both no longer apply). Pinned to
+             match the transitive floor; do not downgrade to 2.x on .NET 11. -->
+        <PackageReference Include="Microsoft.OpenApi" Version="3.11.1" />
+        <PackageReference Include="Scalar.AspNetCore" Version="3.6.0" />
+        <PackageReference Include="StackExchange.Redis" Version="3.6.0" />
+        <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
     </ItemGroup>
 
     <ItemGroup>

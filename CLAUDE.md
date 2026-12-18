@@ -26,7 +26,7 @@ dotnet run --project MyPassKeys/
 
 ## Dependencies
 
-- **`Microsoft.OpenApi` must stay on the 2.x line.** It is pinned as a direct `PackageReference` (currently 2.9.0) to override the vulnerable transitive 2.0.0 (advisory GHSA-v5pm-xwqc-g5wc, patched in 2.7.5). Do NOT bump it to 3.x: `Microsoft.AspNetCore.OpenApi` (ASP.NET Core 10) is built against Microsoft.OpenApi 2.x and its bundled XML-comment source generator assigns to `IOpenApiMediaType.Example`, which became read-only in 3.x — the generated `OpenApiXmlCommentSupport.generated.cs` then fails to compile (`CS0200`). Only move to 3.x once ASP.NET Core itself does.
+- **`Microsoft.OpenApi` is on the 3.x line** (pinned as a direct `PackageReference`, currently 3.11.0). ASP.NET Core 11 (`Microsoft.AspNetCore.OpenApi` 11.0.x) depends on Microsoft.OpenApi 3.x and its bundled XML-comment source generator targets the 3.x API, so the project moved off the former 2.x pin when it upgraded to .NET 11. That 2.x pin existed only to override a vulnerable transitive 2.0.0 (advisory GHSA-v5pm-xwqc-g5wc, patched in 2.7.5) and to stay compatible while ASP.NET Core was still on 2.x — neither applies anymore (the transitive floor is now 3.11.0, and on 2.x the 3.x source generator failed to compile with `CS0200` because `IOpenApiMediaType.Example` became read-only in 3.x). Keep it pinned at or above the ASP.NET Core transitive floor; do NOT downgrade it to 2.x on .NET 11.
 
 ## Architecture
 
