@@ -3,7 +3,8 @@ services:
     image: postgres:18
     restart: always
     ports:
-      - "5432:5432"
+      # Loopback only: reachable from this machine (e.g. `dotnet run`, SSH tunnel), never from outside.
+      - "127.0.0.1:5432:5432"
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}

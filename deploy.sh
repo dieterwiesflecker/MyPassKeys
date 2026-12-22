@@ -111,9 +111,12 @@ set -euo pipefail
 cd "$1"
 COMPOSE="docker compose -f compose.yaml -f compose.prod.yaml"
 
+# Every `exec` below needs </dev/null: this script itself arrives on stdin, and `exec -T` would
+# otherwise swallow the remaining lines, silently skipping the password reset.
+
 # Wait for Postgres to accept connections (pg_isready needs no password).
 for i in $(seq 1 30); do
-  if $COMPOSE exec -T db sh -c 'pg_isready -q -U "$POSTGRES_USER"' 2>/dev/null; then
+  if $COMPOSE exec -T db sh -c 'pg_isready -q -U "$POSTGRES_USER"' </dev/null 2>/dev/null; then
     break
   fi
   if [ "$i" = 30 ]; then echo "ERROR: Postgres did not become ready in time." >&2; exit 1; fi
@@ -125,7 +128,7 @@ done
 $COMPOSE exec -T db sh -c '
   printf "%s\n" "ALTER USER \"$POSTGRES_USER\" WITH PASSWORD :'"'"'pw'"'"';" \
     | psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v pw="$POSTGRES_PASSWORD"
-' >/dev/null
+' </dev/null >/dev/null
 echo "Postgres role password now matches .env."
 REMOTE
 }
