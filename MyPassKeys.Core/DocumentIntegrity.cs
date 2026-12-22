@@ -17,7 +17,7 @@ public sealed class DocumentTamperedException(string message) : Exception(messag
 /// with database write access cannot silently escalate privileges (edit roles/permissions/group
 /// membership, swap a credential's public key, insert a refresh token, or flip sensitive tenant
 /// flags). The MAC key is held only by the app — derived from the KEK ring — so a DB writer
-/// cannot recompute a valid seal. Sealing happens exclusively in <see cref="Fido2MartenDbService"/>
+/// cannot recompute a valid seal. Sealing happens exclusively in the <see cref="IFido2DbService"/> implementation (Fido2MartenDbService / Fido2CosmosDbService)
 /// on write; verification on every read (plus <see cref="TenantService"/> for cache hits).
 /// Residual risks (documented, out of scope here): rollback to an older validly-sealed copy of
 /// the same document, and the startup migration blessing documents inserted while unsealed docs
@@ -88,7 +88,7 @@ public sealed class HmacDocumentIntegrity : IDocumentIntegrity
     public void Seal(object document)
     {
         // A sealed write is a new generation. The version is inside the MAC payload, and
-        // Fido2MartenDbService anchors it in Redis after the save — restoring an older (validly
+        // The IFido2DbService implementation anchors it in Redis after the save — restoring an older (validly
         // sealed) copy of the document then fails the anchor check (see VersionAnchor.cs).
         SetVersion(document, GetVersion(document) + 1);
         var mac = ComputeMac(_macKeysById[_currentKeyId], CanonicalPayload(document));

@@ -8,15 +8,17 @@
 
 **Private keys are envelope-encrypted at rest** (`IKeyProtector` / `AesGcmKeyProtector` in `KeyProtector.cs`): `PrivateKey` holds an AES-256-GCM blob `{"enc":"A256GCM","kek":<id>,"iv","ct","tag"}` rather than the plaintext JWK, so a Postgres/Redis dump alone cannot forge tokens. The KEK comes ONLY from config (`MyPassKeys:KeyEncryptionKey`, base64 32 bytes — required, startup fails fast without it); the entry's `Kid` is bound as AES-GCM AAD so blobs can't be swapped between key entries. `PublicKey` stays plaintext (JWKS needs it).
 
-All key creation goes through `TenantEndpoints.CreateKeyEntry(IKeyProtector)` (encrypts) and the only decrypt is in `TokenService.GenerateTokenAsync` via `keyProtector.Unprotect(...)` just before signing — do NOT add code paths that read `PrivateKey` directly as a JWK. `Unprotect` passes legacy plaintext JWKs through (pre-migration docs / stale cache); an idempotent startup migration in `Program.cs` re-encrypts any plaintext or previous-KEK key and invalidates the tenant cache.
+All key creation goes through `TenantEndpoints.CreateKeyEntry(IKeyProtector)` (encrypts) and the only decrypt is in `TokenService.GenerateTokenAsync` via `keyProtector.Unprotect(...)` just before signing — do NOT add code paths that read `PrivateKey` directly as a JWK. `Unprotect` passes legacy plaintext JWKs through (pre-migration docs / stale cache); an idempotent startup migration in `MyPassKeysBootstrap` re-encrypts any plaintext or previous-KEK key and invalidates the tenant cache.
 
 Losing the KEK makes all signing keys unrecoverable — tenants would need `/rotate-key` + a config wipe of dead entries. This protects against DB-level attackers only; an app-server compromise still exposes the KEK.
 
 ## Forced re-key / verify-before-retire — `POST /admin/rekey`
 
+On the Azure Functions host the route is **`POST /maintenance/rekey`** (`MyPassKeys:AdminRoutePrefix`) because the Functions host reserves `/admin`.
+
 `AdminEndpoints` (installation-wide, restricted to a `tenantadmin` of the **management** tenant via the `tenant_id` claim, same gate as `PortalEndpoints`). It runs `KeyRotationMaintenance.RekeyAllUnderCurrentKeyAsync`, which walks **every** tenant's signing keys and all six sealed document types and re-encrypts / re-seals anything not already on the current KEK — the same idempotent work the two startup migrations do, but on demand and returning **per-type counts**. Purpose: after a KEK rotation, call it and confirm `fullyOnCurrentKey: true` (all counts 0) **before** removing the old KEK from `PreviousKeyEncryptionKeys`, so you never retire a KEK that some blob or seal still depends on.
 
-It shares the startup migration's documented exception to the "seal/verify only in `Fido2MartenDbService`" invariant (raw Marten session, because it re-seals already-sealed docs) and still obeys the core rules: verify seal + rollback anchor before re-sealing, record anchors only after `SaveChangesAsync`, invalidate the tenant cache for every touched tenant.
+It shares the startup migration's documented exception to the "seal/verify only in the `IFido2DbService` implementation" invariant (unverified `IRawDocumentStore` — Marten session or Cosmos containers — because it re-seals already-sealed docs) and still obeys the core rules: verify seal + rollback anchor before re-sealing, record anchors only after `SaveChangesAsync`, invalidate the tenant cache for every touched tenant.
 
 ## KEK rotation runbook (zero-downtime, `./deploy.sh` / Docker)
 

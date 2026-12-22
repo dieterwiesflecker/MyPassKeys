@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using Marten;
 using StackExchange.Redis;
 
 namespace MyPassKeys;
@@ -13,7 +12,11 @@ public static class AdminEndpoints
 {
     public static void MapAdminEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("admin").RequireAuthorization();
+        // The prefix is configurable because the Azure Functions host reserves every route under
+        // /admin for its own management API — MyPassKeys.Functions maps these under a different
+        // prefix (MyPassKeys:AdminRoutePrefix, see its host.json / README section).
+        var prefix = app.ServiceProvider.GetRequiredService<IConfiguration>()["MyPassKeys:AdminRoutePrefix"];
+        var group = app.MapGroup(string.IsNullOrWhiteSpace(prefix) ? "admin" : prefix.Trim('/')).RequireAuthorization();
 
         // Force-walk every security-critical document + signing key and re-encrypt/re-seal any that
         // is still on a previous KEK. Run this after a KEK rotation and confirm the response shows
@@ -39,7 +42,7 @@ public static class AdminEndpoints
     private static async Task<IResult> Rekey(
         ClaimsPrincipal userPrincipal,
         IFido2DbService dbService,
-        IDocumentSession session,
+        IRawDocumentStore session,
         IConnectionMultiplexer redis,
         IKeyProtector keyProtector,
         IDocumentIntegrity integrity,

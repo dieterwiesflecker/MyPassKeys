@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Azure Cosmos DB (NoSQL API) backend for MyPassKeys. Used by the Azure Functions host
+         (MyPassKeys.Functions); any host can opt in via services.AddCosmosStore(configuration). -->
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <RootNamespace>MyPassKeys</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="MyPassKeys.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Azure.Identity" Version="1.21.0" />
+        <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.65.0" />
+        <!-- The Cosmos SDK requires an explicit Newtonsoft.Json reference even though this backend
+             serializes with System.Text.Json (UseSystemTextJsonSerializerWithOptions). -->
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../MyPassKeys.Core/MyPassKeys.Core.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -59,7 +59,7 @@ public class TenantRole
 
     /// <summary>
     /// HMAC integrity seal over the security-critical fields (see DocumentIntegrity.cs).
-    /// Set by Fido2MartenDbService on write, verified on read — never touch it by hand.
+    /// Set by the IFido2DbService implementation on write, verified on read — never touch it by hand.
     /// </summary>
     public string? Integrity { get; set; }
 }

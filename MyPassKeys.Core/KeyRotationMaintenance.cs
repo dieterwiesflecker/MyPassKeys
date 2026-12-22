@@ -1,19 +1,19 @@
-using Marten;
 using StackExchange.Redis;
 
 namespace MyPassKeys;
 
 /// <summary>
 /// On-demand re-encryption / re-sealing of every security-critical document under the CURRENT KEK.
-/// This is the same idempotent work the startup migrations in <c>Program.cs</c> perform (signing-key
+/// This is the same idempotent work the startup migrations in <see cref="MyPassKeysBootstrap"/> perform (signing-key
 /// re-encryption + integrity-seal re-keying), exposed so an operator can run it explicitly
 /// (<c>POST /admin/rekey</c>) and CONFIRM that zero documents remain on a previous KEK BEFORE
 /// retiring that KEK from <c>MyPassKeys:PreviousKeyEncryptionKeys</c>. Retiring a KEK while any blob
 /// or seal still depends on it makes that data unrecoverable — this endpoint removes the guesswork.
 ///
 /// Like the startup migration, this shares the documented exception to the
-/// "seal/verify plumbing lives only in <see cref="Fido2MartenDbService"/>" invariant: it uses the
-/// raw Marten session because it must re-seal already-sealed documents. It still honours the core
+/// "seal/verify plumbing lives only in the <see cref="IFido2DbService"/> implementation" invariant:
+/// it uses the unverified <see cref="IRawDocumentStore"/> because it must re-seal already-sealed
+/// documents. It still honours the core
 /// rules — verify (seal + rollback anchor) BEFORE re-sealing, and record anchors only AFTER
 /// <c>SaveChangesAsync</c> succeeds.
 /// </summary>
@@ -41,7 +41,7 @@ public static class KeyRotationMaintenance
     }
 
     public static async Task<RekeyResult> RekeyAllUnderCurrentKeyAsync(
-        IDocumentSession session,
+        IRawDocumentStore session,
         IConnectionMultiplexer redis,
         IKeyProtector keyProtector,
         IDocumentIntegrity integrity,
@@ -57,7 +57,7 @@ public static class KeyRotationMaintenance
         async Task<int> ReSealAsync<T>() where T : class
         {
             var count = 0;
-            foreach (var doc in await session.Query<T>().ToListAsync())
+            foreach (var doc in await session.LoadAllAsync<T>())
             {
                 // Never re-seal tampered or rolled-back data — that would bless it. A failure here
                 // throws DocumentTamperedException and aborts the whole rekey (fail closed).
@@ -82,7 +82,7 @@ public static class KeyRotationMaintenance
         // Tenants: re-encrypt any signing key not already under the current KEK, and re-seal the
         // tenant if its seal is stale OR any key changed (so the version anchor advances and the
         // Redis tenant cache is invalidated, matching the startup migration's UpsertTenantAsync).
-        foreach (var tenant in await session.Query<Tenant>().ToListAsync())
+        foreach (var tenant in await session.LoadAllAsync<Tenant>())
         {
             integrity.Verify(tenant);
             await anchors.CheckAsync(tenant);

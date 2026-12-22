@@ -1,0 +1,24 @@
+{
+  "_comment": "Template for local.settings.json (gitignored — copy this file to local.settings.json). Used only by `func start`; in Azure the same keys are Function App settings. All values are throwaway LOCAL defaults: the Cosmos emulator's public well-known key, the dev Redis from `docker compose up redis`, and the DEV-ONLY KEK from MyPassKeys/appsettings.Development.json. Never reuse them in Azure.",
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "custom",
+    "AzureWebJobsStorage": "",
+    "ASPNETCORE_ENVIRONMENT": "Development",
+
+    "ConnectionStrings__Redis": "localhost:6379,password=mypasskeys,defaultDatabase=1",
+
+    "Cosmos__ConnectionString": "AccountEndpoint=http://localhost:8081/;AccountKey=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==",
+    "Cosmos__UseLocalEmulator": "true",
+    "Cosmos__Database": "mypasskeys",
+
+    "MyPassKeys__DeploymentHosts__0": "localhost:7071",
+    "MyPassKeys__IssuerBaseUrl": "http://localhost:7071",
+    "MyPassKeys__BootstrapManagementOrigins__0": "http://localhost:5173",
+    "MyPassKeys__BootstrapManagementIssuer": "http://localhost:7071/management",
+    "MyPassKeys__BootstrapManagementAudience": "api://localhost:7071/management",
+    "MyPassKeys__KeyEncryptionKey": "qxjZ30LZyddPbTavIQWGayd/K2S6/cz5UuGmtXwF6hw=",
+
+    "Tenant__BootstrapOwnerEmail": "owner@example.com"
+  }
+}

@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <!-- Azure Functions host for MyPassKeys, backed by Azure Cosmos DB.
+         Runs as an Azure Functions CUSTOM HANDLER: the Functions host forwards every HTTP request
+         (catch-all trigger in MyPassKeysHttp/function.json, enableForwardingHttpRequest in
+         host.json) to this ASP.NET Core process on FUNCTIONS_CUSTOMHANDLER_PORT. That way the
+         complete MyPassKeys.Core pipeline — DPoP auth, CORS, rate limiting, host gate, every
+         endpoint — runs unchanged instead of being re-implemented as individual functions.
+         Published self-contained (linux-x64) because custom-handler images don't ship .NET 11.
+         See README.md in this folder. -->
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <RootNamespace>MyPassKeys.Functions</RootNamespace>
+        <AssemblyName>MyPassKeys.Functions</AssemblyName>
+        <UserSecretsId>7d1f2c4e-3b8a-4f5d-9e61-2a0c8b7d4f13</UserSecretsId>
+        <PublishReadyToRun>true</PublishReadyToRun>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../MyPassKeys.Core/MyPassKeys.Core.csproj" />
+        <ProjectReference Include="../MyPassKeys.Data.Cosmos/MyPassKeys.Data.Cosmos.csproj" />
+    </ItemGroup>
+
+    <!-- Functions host metadata must sit next to the executable (build output = script root).
+         The Web SDK classifies *.json as Content, hence Content (not None) items. -->
+    <ItemGroup>
+        <Content Update="host.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+        <Content Update="MyPassKeysHttp/function.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+        <!-- Local secrets: copied next to the build output for `func start`, NEVER published. -->
+        <Content Update="local.settings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+        <Content Update="local.settings.example.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+    </ItemGroup>
+
+</Project>

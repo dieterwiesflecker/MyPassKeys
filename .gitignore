@@ -18,3 +18,6 @@ __pycache__/
 .idea/
 .vs/
 *.user
+
+# Azure Functions local settings (secrets) — template is local.settings.example.json
+local.settings.json

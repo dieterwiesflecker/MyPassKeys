@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Marten (PostgreSQL document store) backend for MyPassKeys. Used by the Docker/Kestrel host. -->
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <RootNamespace>MyPassKeys</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="MyPassKeys.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Marten" Version="10.4.0" />
+        <PackageReference Include="Marten.AspNetCore" Version="10.4.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../MyPassKeys.Core/MyPassKeys.Core.csproj" />
+    </ItemGroup>
+
+</Project>

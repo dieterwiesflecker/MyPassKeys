@@ -61,7 +61,7 @@ public class Fido2AppUser
 
     /// <summary>
     /// HMAC integrity seal over the security-critical fields (see DocumentIntegrity.cs).
-    /// Set by Fido2MartenDbService on write, verified on read — never touch it by hand.
+    /// Set by the IFido2DbService implementation on write, verified on read — never touch it by hand.
     /// </summary>
     public string? Integrity { get; set; }
 }
@@ -152,7 +152,7 @@ public class Fido2StoredCredential
 
     /// <summary>
     /// HMAC integrity seal over the security-critical fields (see DocumentIntegrity.cs).
-    /// Set by Fido2MartenDbService on write, verified on read — never touch it by hand.
+    /// Set by the IFido2DbService implementation on write, verified on read — never touch it by hand.
     /// </summary>
     public string? Integrity { get; set; }
 }
@@ -239,7 +239,7 @@ public class Fido2RefreshToken
     /// <summary>
     /// HMAC integrity seal over the security-critical fields (see DocumentIntegrity.cs).
     /// Refresh tokens are sealed too: an unsealed attacker-inserted token could otherwise be
-    /// exchanged for access tokens. Set by Fido2MartenDbService on write, verified on read.
+    /// exchanged for access tokens. Set by the IFido2DbService implementation on write, verified on read.
     /// </summary>
     public string? Integrity { get; set; }
 }

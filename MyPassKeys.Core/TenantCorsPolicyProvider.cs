@@ -61,7 +61,7 @@ public class TenantCorsPolicyProvider(
             }
         }
 
-        // Fallback to the default behavior (policies defined in Program.cs options)
+        // Fallback to the default behavior (policies defined in MyPassKeysServiceCollectionExtensions)
         return options.Value.GetPolicy(policyName ?? options.Value.DefaultPolicyName);
     }
 }

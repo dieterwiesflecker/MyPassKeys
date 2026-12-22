@@ -1,4 +1,4 @@
-﻿FROM mcr.microsoft.com/dotnet/aspnet:11.0-noble-chiseled AS base
+﻿FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled AS base
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
@@ -8,6 +8,9 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["MyPassKeys/MyPassKeys.csproj", "MyPassKeys/"]
+COPY ["MyPassKeys.Core/MyPassKeys.Core.csproj", "MyPassKeys.Core/"]
+COPY ["MyPassKeys.Data.Marten/MyPassKeys.Data.Marten.csproj", "MyPassKeys.Data.Marten/"]
+COPY ["global.json", "./"]
 RUN dotnet restore "MyPassKeys/MyPassKeys.csproj"
 COPY . .
 WORKDIR "/src/MyPassKeys"

@@ -22,7 +22,8 @@ correctness and security matter more than speed.
   are deliberately called out as things **not** to do — please don't undo them without discussion.
 - If you add a request/response DTO, register it on `AppJsonSerializerContext` (source-generated
   JSON — otherwise it fails at runtime in published builds).
-- If you add an endpoint group, wire it in `Program.cs`.
+- If you add an endpoint group, wire it in `MyPassKeysPipeline.UseMyPassKeysPipeline` (MyPassKeys.Core) so both hosts serve it.
+- If you change `IFido2DbService`, implement it in both `Fido2MartenDbService` and `Fido2CosmosDbService`.
 
 ## Security-sensitive changes
 

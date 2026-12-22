@@ -25,7 +25,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="../MyPassKeys/MyPassKeys.csproj" />
+        <ProjectReference Include="../MyPassKeys.Core/MyPassKeys.Core.csproj" />
+        <ProjectReference Include="../MyPassKeys.Data.Marten/MyPassKeys.Data.Marten.csproj" />
+        <ProjectReference Include="../MyPassKeys.Data.Cosmos/MyPassKeys.Data.Cosmos.csproj" />
     </ItemGroup>
 
 </Project>

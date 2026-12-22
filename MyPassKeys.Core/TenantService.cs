@@ -6,7 +6,7 @@ namespace MyPassKeys;
 /// Thrown when an incoming Origin matches more than one tenant and the request carried no
 /// X-Tenant-ID to disambiguate. This is expected for path-separated apps that share a domain
 /// (e.g. abc.com/a-app and abc.com/b-app) — the client MUST send X-Tenant-ID. Converted to a
-/// 409 by the ambiguous-tenant middleware in Program.cs. Surfacing it (rather than silently
+/// 409 by the ambiguous-tenant middleware in MyPassKeysPipeline. Surfacing it (rather than silently
 /// picking one) is a security boundary: with open self-service, a tenant claiming another
 /// tenant's origin must not be able to win origin-based resolution.
 /// </summary>
@@ -30,7 +30,7 @@ public class TenantService(
 
   /// <summary>
   /// Verifies the tenant's integrity seal and version anchor before handing it to callers. The
-  /// DB path is already verified inside Fido2MartenDbService, but resolution results round-trip
+  /// DB path is already verified inside the IFido2DbService implementation, but resolution results round-trip
   /// through the Redis cache — this closes the cache-poisoning path (a Redis writer injecting a
   /// tampered tenant) and catches a stale cached copy of a rolled-back tenant.
   /// </summary>

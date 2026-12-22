@@ -44,7 +44,8 @@ secret** between the auth server and your APIs.
 ## Tech stack
 
 - **ASP.NET Core 10** minimal APIs (AOT-friendly, source-generated JSON).
-- **PostgreSQL** via [Marten](https://martendb.io/) as a document store.
+- **PostgreSQL** via [Marten](https://martendb.io/) as a document store — or **Azure Cosmos DB**
+  when running as an Azure Function (same code, swappable storage backend).
 - **Redis** for challenges, JTI replay detection, and tenant caching.
 
 ## Quickstart (local, Docker)
@@ -164,6 +165,10 @@ integrity seals, KEK rotation, and every security invariant — lives in
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for deploying to a single server behind a reverse proxy,
 including the zero-downtime KEK-rotation runbook.
+
+To run MyPassKeys serverless as an **Azure Function App backed by Azure Cosmos DB**, see
+[MyPassKeys.Functions/README.md](MyPassKeys.Functions/README.md). Both hosts share the same core
+library (`MyPassKeys.Core`) and differ only in their storage backend.
 
 ## Contributing
 

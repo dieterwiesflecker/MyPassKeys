@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Storage- and host-agnostic core of MyPassKeys: domain models, endpoints, token/DPoP
+         handling, integrity seals, tenant resolution, bootstrap and the HTTP pipeline. Shared by
+         the Docker/Kestrel host (MyPassKeys, Marten/Postgres) and the Azure Functions host
+         (MyPassKeys.Functions, Cosmos DB). Storage backends live in MyPassKeys.Data.*. -->
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <RootNamespace>MyPassKeys</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <!-- Same implicit usings the Web SDK adds, so the moved endpoint files compile unchanged. -->
+    <ItemGroup>
+        <Using Include="System.Net.Http.Json" />
+        <Using Include="Microsoft.AspNetCore.Builder" />
+        <Using Include="Microsoft.AspNetCore.Hosting" />
+        <Using Include="Microsoft.AspNetCore.Http" />
+        <Using Include="Microsoft.AspNetCore.Routing" />
+        <Using Include="Microsoft.Extensions.Configuration" />
+        <Using Include="Microsoft.Extensions.DependencyInjection" />
+        <Using Include="Microsoft.Extensions.Hosting" />
+        <Using Include="Microsoft.Extensions.Logging" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="MyPassKeys.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Fido2" Version="4.3.3" />
+        <PackageReference Include="Fido2.AspNet" Version="4.3.3" />
+        <PackageReference Include="Fido2.Models" Version="4.3.3" />
+        <!-- Security pin: Microsoft.IdentityModel.Tokens pulls in 10.0.2, which is vulnerable
+             (GHSA-jhxf-6qff-p2jg, patched in 10.0.16 / 11.0.1). Remove once its own floor is patched. -->
+        <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+        <PackageReference Include="StackExchange.Redis" Version="3.6.0" />
+        <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+    </ItemGroup>
+
+</Project>
